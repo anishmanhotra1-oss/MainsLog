@@ -8422,7 +8422,7 @@
         <div class="r0-home-title-wrap">
           <div>
             <div class="r0-home-title-text">Same-Day Revision Queue (R0)</div>
-            <div class="r0-home-sub">Recite today's logged topics during your 1:30 AM – 2:30 AM revision slot.</div>
+            <div class="r0-home-sub">Recite today's logged topics during your 1:00 AM – 2:00 AM revision slot.</div>
           </div>
         </div>
         <div class="r0-counter-pill" id="homeR0CounterPill">0 / 0 Revised</div>
@@ -8456,7 +8456,7 @@
         <div class="routine-stats-summary">
           <div class="routine-stat-item">
             <span class="routine-stat-label">Total Study Time</span>
-            <span class="routine-stat-value" style="color: #2563EB;">13 hr 15 min</span>
+            <span class="routine-stat-value" style="color: #2563EB;">13 hr 45 min</span>
           </div>
           <div class="routine-stat-divider"></div>
           <div class="routine-stat-item">
@@ -8466,7 +8466,7 @@
           <div class="routine-stat-divider"></div>
           <div class="routine-stat-item">
             <span class="routine-stat-label">Break / Meals / Sleep</span>
-            <span class="routine-stat-value" style="color: #64748B;">8 hr 45 min</span>
+            <span class="routine-stat-value" style="color: #64748B;">8 hr 15 min</span>
           </div>
         </div>
         <div class="routine-legend-bar">
@@ -10823,20 +10823,18 @@ const SUBJECT_COLORS = {
 };
 
 const TIMETABLE_SLOTS = [
-  { id: "slot_01", start: "07:00", end: "07:30", title: "Wake up & get ready", timeDisplay: "7:00 AM – 7:30 AM", duration: "30 min", desc: "Wake up, hygiene, morning hydration and get ready.", category: "break", colorClass: "slot-grey" },
-  { id: "slot_02", start: "07:30", end: "08:00", title: "Unique VA", timeDisplay: "7:30 AM – 8:00 AM", duration: "30 min", desc: "Unique Value Addition note consolidation and thinker quotes.", category: "study", colorClass: "slot-blue" },
-  { id: "slot_03", start: "08:00", end: "09:30", title: "CSAT", timeDisplay: "8:00 AM – 9:30 AM", duration: "1 hr 30 min", desc: "Quantitative aptitude, reasoning and comprehension practice.", category: "study", colorClass: "slot-blue" },
-  { id: "slot_04", start: "09:30", end: "13:45", title: "GS (Mains)", timeDisplay: "9:30 AM – 1:45 PM", duration: "4 hr 15 min", desc: "Core static syllabus conceptual depth and topic notes for Mains.", category: "study", colorClass: "slot-blue" },
-  { id: "slot_05", start: "13:45", end: "14:00", title: "Lunch / Break", timeDisplay: "1:45 PM – 2:00 PM", duration: "15 min", desc: "Nutritious lunch and brief mental recharge.", category: "break", colorClass: "slot-grey" },
-  { id: "slot_06", start: "14:00", end: "15:30", title: "CA (The Hindu + CA VA)", timeDisplay: "2:00 PM – 3:30 PM", duration: "1 hr 30 min", desc: "The Hindu editorial reading and Current Affairs Value Addition.", category: "study", colorClass: "slot-blue" },
-  { id: "slot_07", start: "15:30", end: "16:30", title: "Break / Rest", timeDisplay: "3:30 PM – 4:30 PM", duration: "1 hr", desc: "Rest, decompression, and afternoon recharge.", category: "break", colorClass: "slot-grey" },
-  { id: "slot_08", start: "16:30", end: "19:30", title: "GS (Pre)", timeDisplay: "4:30 PM – 7:30 PM", duration: "3 hr", desc: "Prelims GS core focus, factual retention, concept mapping and standard books.", category: "study", colorClass: "slot-blue" },
-  { id: "slot_09", start: "19:30", end: "21:00", title: "Dinner / Break", timeDisplay: "7:30 PM – 9:00 PM", duration: "1 hr 30 min", desc: "Healthy dinner, family time, and evening relaxation.", category: "break", colorClass: "slot-grey" },
-  { id: "slot_10", start: "21:00", end: "23:00", title: "Game", timeDisplay: "9:00 PM – 11:00 PM", duration: "2 hr", desc: "Dedicated recreation and gaming downtime for cognitive balance.", category: "game", colorClass: "slot-green" },
-  { id: "slot_11", start: "23:00", end: "00:00", title: "PYQs", timeDisplay: "11:00 PM – 12:00 AM", duration: "1 hr", desc: "Previous Year Questions solving, pattern recognition and option elimination.", category: "study", colorClass: "slot-blue" },
-  { id: "slot_12", start: "00:00", end: "01:00", title: "Socio / Flashcards", timeDisplay: "12:00 AM – 1:00 AM", duration: "1 hr", desc: "Sociology thinker revision and active recall flashcards session.", category: "study", colorClass: "slot-blue" },
-  { id: "slot_13", start: "01:00", end: "01:30", title: "Revision", timeDisplay: "1:00 AM – 1:30 AM", duration: "30 min", desc: "End-of-day active recall and recap of today's study items.", category: "study", colorClass: "slot-blue" },
-  { id: "slot_14", start: "01:30", end: "07:00", title: "Sleep", timeDisplay: "1:30 AM – 7:00 AM", duration: "5 hr 30 min", desc: "Deep restorative sleep for memory consolidation and tomorrow's energy.", category: "break", colorClass: "slot-grey" }
+  { id: "slot_01", start: "07:00", end: "08:30", title: "REVISION / GS Pre / MAD(L)", timeDisplay: "7:00 AM – 8:30 AM", duration: "1 hr 30 min", desc: "Revision, Prelims GS concepts, and Mains Answer Drill / Lecture.", category: "study", colorClass: "slot-blue" },
+  { id: "slot_02", start: "08:30", end: "10:00", title: "CSAT", timeDisplay: "8:30 AM – 10:00 AM", duration: "1 hr 30 min", desc: "Quantitative aptitude, reasoning and reading comprehension practice.", category: "study", colorClass: "slot-blue" },
+  { id: "slot_03", start: "10:00", end: "13:45", title: "Socio / Mains", timeDisplay: "10:00 AM – 1:45 PM", duration: "3 hr 45 min", desc: "Sociology optional syllabus depth, thinker concepts and Mains preparation.", category: "study", colorClass: "slot-blue" },
+  { id: "slot_04", start: "13:45", end: "14:00", title: "Lunch / Break", timeDisplay: "1:45 PM – 2:00 PM", duration: "15 min", desc: "Nutritious lunch and brief mental recharge.", category: "break", colorClass: "slot-grey" },
+  { id: "slot_05", start: "14:00", end: "15:30", title: "CA", timeDisplay: "2:00 PM – 3:30 PM", duration: "1 hr 30 min", desc: "Current Affairs analysis, editorial reading and Value Addition.", category: "study", colorClass: "slot-blue" },
+  { id: "slot_06", start: "15:30", end: "16:30", title: "Break / Rest", timeDisplay: "3:30 PM – 4:30 PM", duration: "1 hr", desc: "Rest, decompression, and afternoon recharge.", category: "break", colorClass: "slot-grey" },
+  { id: "slot_07", start: "16:30", end: "19:30", title: "GS Pre", timeDisplay: "4:30 PM – 7:30 PM", duration: "3 hr", desc: "Prelims GS core focus, factual retention, concept mapping and standard books.", category: "study", colorClass: "slot-blue" },
+  { id: "slot_08", start: "19:30", end: "21:30", title: "FREE / DINNER / MAINS(T)", timeDisplay: "7:30 PM – 9:30 PM", duration: "2 hr", desc: "Free time, dinner, relaxation, and Mains test / answer writing.", category: "break", colorClass: "slot-grey" },
+  { id: "slot_09", start: "21:30", end: "23:30", title: "GAME", timeDisplay: "9:30 PM – 11:30 PM", duration: "2 hr", desc: "Dedicated recreation and gaming downtime for cognitive balance.", category: "game", colorClass: "slot-green" },
+  { id: "slot_10", start: "23:30", end: "01:00", title: "DT / PYQ", timeDisplay: "11:30 PM – 1:00 AM", duration: "1 hr 30 min", desc: "Daily Test and Previous Year Questions solving, pattern recognition and option elimination.", category: "study", colorClass: "slot-blue" },
+  { id: "slot_11", start: "01:00", end: "02:00", title: "Fast Revision", timeDisplay: "1:00 AM – 2:00 AM", duration: "1 hr", desc: "End-of-day rapid active recall and recap of today's study targets.", category: "study", colorClass: "slot-blue" },
+  { id: "slot_12", start: "02:00", end: "07:00", title: "Sleep", timeDisplay: "2:00 AM – 7:00 AM", duration: "5 hr", desc: "Deep restorative sleep for memory consolidation and tomorrow's energy.", category: "break", colorClass: "slot-grey" }
 ];
 
 // ==========================================

@@ -1,5 +1,5 @@
 // MainsLog PWA Service Worker with Push Notifications & Study Slot Reminders
-const CACHE_NAME = 'mainslog-pwa-v43';
+const CACHE_NAME = 'mainslog-pwa-v44';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -218,20 +218,18 @@ self.addEventListener('message', (event) => {
 // BACKGROUND PERIODIC SYNC STUDY REMINDERS
 // ==========================================
 const TIMETABLE_SLOTS_SW = [
-  { start: "07:00", end: "07:30", title: "Wake up & get ready", timeDisplay: "7:00 AM – 7:30 AM", desc: "Wake up, hygiene, hydration and morning prep." },
-  { start: "07:30", end: "08:00", title: "Unique VA", timeDisplay: "7:30 AM – 8:00 AM", desc: "Unique Value Addition note consolidation and thinker quotes." },
-  { start: "08:00", end: "09:30", title: "CSAT", timeDisplay: "8:00 AM – 9:30 AM", desc: "Quantitative aptitude, reasoning and comprehension practice." },
-  { start: "09:30", end: "13:45", title: "GS (Mains)", timeDisplay: "9:30 AM – 1:45 PM", desc: "Core static syllabus conceptual depth and topic notes for Mains." },
-  { start: "13:45", end: "14:00", title: "Lunch / Break", timeDisplay: "1:45 PM – 2:00 PM", desc: "Lunch and short mental recharge." },
-  { start: "14:00", end: "15:30", title: "CA (The Hindu + CA VA)", timeDisplay: "2:00 PM – 3:30 PM", desc: "The Hindu editorial reading and Current Affairs Value Addition." },
-  { start: "15:30", end: "16:30", title: "Break / Rest", timeDisplay: "3:30 PM – 4:30 PM", desc: "Afternoon rest, power nap and physical decompression." },
-  { start: "16:30", end: "19:30", title: "GS (Pre)", timeDisplay: "4:30 PM – 7:30 PM", desc: "Prelims GS core focus, high-yield static concepts and standard texts." },
-  { start: "19:30", end: "21:00", title: "Dinner / Break", timeDisplay: "7:30 PM – 9:00 PM", desc: "Dinner, break and relaxation." },
-  { start: "21:00", end: "23:00", title: "Game", timeDisplay: "9:00 PM – 11:00 PM", desc: "Gaming recreation and cognitive unwinding." },
-  { start: "23:00", end: "00:00", title: "PYQs", timeDisplay: "11:00 PM – 12:00 AM", desc: "Previous Year Questions solving and question pattern drills." },
-  { start: "00:00", end: "01:00", title: "Socio / Flashcards", timeDisplay: "12:00 AM – 1:00 AM", desc: "Sociology thinker revision and active recall flashcards." },
-  { start: "01:00", end: "01:30", title: "Revision", timeDisplay: "1:00 AM – 1:30 AM", desc: "End-of-day active recall and recap of today's topics." },
-  { start: "01:30", end: "07:00", title: "Sleep", timeDisplay: "1:30 AM – 7:00 AM", desc: "Recharging sleep for memory consolidation and next day readiness." }
+  { start: "07:00", end: "08:30", title: "REVISION / GS Pre / MAD(L)", timeDisplay: "7:00 AM – 8:30 AM", desc: "Revision, Prelims GS concepts, and Mains Answer Drill / Lecture." },
+  { start: "08:30", end: "10:00", title: "CSAT", timeDisplay: "8:30 AM – 10:00 AM", desc: "Quantitative aptitude, reasoning, and reading comprehension practice." },
+  { start: "10:00", end: "13:45", title: "Socio / Mains", timeDisplay: "10:00 AM – 1:45 PM", desc: "Sociology optional syllabus depth, thinker concepts and Mains preparation." },
+  { start: "13:45", end: "14:00", title: "Lunch / Break", timeDisplay: "1:45 PM – 2:00 PM", desc: "Nutritious lunch and brief mental recharge." },
+  { start: "14:00", end: "15:30", title: "CA", timeDisplay: "2:00 PM – 3:30 PM", desc: "Current Affairs analysis, editorial reading and Value Addition." },
+  { start: "15:30", end: "16:30", title: "Break / Rest", timeDisplay: "3:30 PM – 4:30 PM", desc: "Rest, decompression, and afternoon recharge." },
+  { start: "16:30", end: "19:30", title: "GS Pre", timeDisplay: "4:30 PM – 7:30 PM", desc: "Prelims GS core focus, factual retention, concept mapping and standard books." },
+  { start: "19:30", end: "21:30", title: "FREE / DINNER / MAINS(T)", timeDisplay: "7:30 PM – 9:30 PM", desc: "Free time, dinner, relaxation, and Mains test / answer writing." },
+  { start: "21:30", end: "23:30", title: "GAME", timeDisplay: "9:30 PM – 11:30 PM", desc: "Dedicated recreation and gaming downtime for cognitive balance." },
+  { start: "23:30", end: "01:00", title: "DT / PYQ", timeDisplay: "11:30 PM – 1:00 AM", desc: "Daily Test and Previous Year Questions solving, pattern recognition and option elimination." },
+  { start: "01:00", end: "02:00", title: "Fast Revision", timeDisplay: "1:00 AM – 2:00 AM", desc: "End-of-day rapid active recall and recap of today's study targets." },
+  { start: "02:00", end: "07:00", title: "Sleep", timeDisplay: "2:00 AM – 7:00 AM", desc: "Deep restorative sleep for memory consolidation and tomorrow's energy." }
 ];
 
 async function checkBackgroundSlots() {
