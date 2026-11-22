@@ -8456,17 +8456,17 @@
         <div class="routine-stats-summary">
           <div class="routine-stat-item">
             <span class="routine-stat-label">Total Study Time</span>
-            <span class="routine-stat-value" style="color: #2563EB;">13 hr 45 min</span>
+            <span class="routine-stat-value" id="routineStatStudy" style="color: #2563EB;">13 hr 45 min</span>
           </div>
           <div class="routine-stat-divider"></div>
           <div class="routine-stat-item">
             <span class="routine-stat-label">Game</span>
-            <span class="routine-stat-value" style="color: #16A34A;">2 hr</span>
+            <span class="routine-stat-value" id="routineStatGame" style="color: #16A34A;">2 hr</span>
           </div>
           <div class="routine-stat-divider"></div>
           <div class="routine-stat-item">
             <span class="routine-stat-label">Break / Meals / Sleep</span>
-            <span class="routine-stat-value" style="color: #64748B;">8 hr 15 min</span>
+            <span class="routine-stat-value" id="routineStatBreak" style="color: #64748B;">8 hr 15 min</span>
           </div>
         </div>
         <div class="routine-legend-bar">
@@ -10837,6 +10837,37 @@ const TIMETABLE_SLOTS = [
   { id: "slot_12", start: "02:00", end: "07:00", title: "Sleep", timeDisplay: "2:00 AM – 7:00 AM", duration: "5 hr", desc: "Deep restorative sleep for memory consolidation and tomorrow's energy.", category: "break", colorClass: "slot-grey" }
 ];
 
+const TIMETABLE_SLOTS_SUNDAY = [
+  { id: "sun_slot_01", start: "07:00", end: "08:30", title: "REVISION / GS Pre / MAD(L)", timeDisplay: "7:00 AM – 8:30 AM", duration: "1 hr 30 min", desc: "Revision, Prelims GS concepts, and Mains Answer Drill / Lecture.", category: "study", colorClass: "slot-blue" },
+  { id: "sun_slot_02", start: "08:30", end: "10:00", title: "Break / Rest", timeDisplay: "8:30 AM – 10:00 AM", duration: "1 hr 30 min", desc: "Morning breakfast, recharge, and revision prep.", category: "break", colorClass: "slot-grey" },
+  { id: "sun_slot_03", start: "10:00", end: "12:00", title: "Socio / Mains REVISION", timeDisplay: "10:00 AM – 12:00 PM", duration: "2 hr", desc: "Comprehensive Sociology optional and Mains syllabus revision.", category: "study", colorClass: "slot-blue" },
+  { id: "sun_slot_04", start: "12:00", end: "13:45", title: "CSAT TEST", timeDisplay: "12:00 PM – 1:45 PM", duration: "1 hr 45 min", desc: "Full CSAT mock test practice, timing drills and comprehension.", category: "study", colorClass: "slot-blue" },
+  { id: "sun_slot_05", start: "13:45", end: "14:00", title: "Lunch / Break", timeDisplay: "1:45 PM – 2:00 PM", duration: "15 min", desc: "Nutritious lunch and brief mental recharge.", category: "break", colorClass: "slot-grey" },
+  { id: "sun_slot_06", start: "14:00", end: "15:30", title: "CA REVISION", timeDisplay: "2:00 PM – 3:30 PM", duration: "1 hr 30 min", desc: "Weekly Current Affairs consolidation and Value Addition revision.", category: "study", colorClass: "slot-blue" },
+  { id: "sun_slot_07", start: "15:30", end: "16:30", title: "Break / Rest", timeDisplay: "3:30 PM – 4:30 PM", duration: "1 hr", desc: "Afternoon rest, power nap and physical decompression.", category: "break", colorClass: "slot-grey" },
+  { id: "sun_slot_08", start: "16:30", end: "17:30", title: "GS Pre REVISION", timeDisplay: "4:30 PM – 5:30 PM", duration: "1 hr", desc: "Rapid GS Prelims static revision and high-yield topic recap.", category: "study", colorClass: "slot-blue" },
+  { id: "sun_slot_09", start: "17:30", end: "19:30", title: "GS TEST", timeDisplay: "5:30 PM – 7:30 PM", duration: "2 hr", desc: "Full-length GS Prelims mock test simulation and exam condition drill.", category: "study", colorClass: "slot-blue" },
+  { id: "sun_slot_10", start: "19:30", end: "21:30", title: "FREE / DINNER / MAINS(T)", timeDisplay: "7:30 PM – 9:30 PM", duration: "2 hr", desc: "Free time, dinner, relaxation, and Mains test / answer writing.", category: "break", colorClass: "slot-grey" },
+  { id: "sun_slot_11", start: "21:30", end: "23:30", title: "GAME", timeDisplay: "9:30 PM – 11:30 PM", duration: "2 hr", desc: "Dedicated recreation and gaming downtime for cognitive balance.", category: "game", colorClass: "slot-green" },
+  { id: "sun_slot_12", start: "23:30", end: "00:30", title: "TEST ANALYSIS", timeDisplay: "11:30 PM – 12:30 AM", duration: "1 hr", desc: "In-depth test performance analysis, error tracking and learning log.", category: "study", colorClass: "slot-blue" },
+  { id: "sun_slot_13", start: "00:30", end: "07:00", title: "Sleep", timeDisplay: "12:30 AM – 7:00 AM", duration: "6 hr 30 min", desc: "Deep restorative sleep for memory consolidation and upcoming week readiness.", category: "break", colorClass: "slot-grey" }
+];
+
+function getTimetableSlotsForDate(dateStr) {
+  let isSunday = false;
+  if (dateStr) {
+    if (typeof parseYMD === 'function') {
+      isSunday = (parseYMD(dateStr).getDay() === 0);
+    } else {
+      const parts = dateStr.split('-').map(Number);
+      isSunday = (new Date(parts[0], parts[1] - 1, parts[2]).getDay() === 0);
+    }
+  } else {
+    isSunday = (new Date().getDay() === 0);
+  }
+  return isSunday ? TIMETABLE_SLOTS_SUNDAY : TIMETABLE_SLOTS;
+}
+
 // ==========================================
 // PWA STUDY SLOT PUSH NOTIFICATION ENGINE (ROBUST MOBILE)
 // ==========================================
@@ -10933,8 +10964,9 @@ function updateNotificationUI() {
     let nextSlot = null;
     let minWait = 999999;
 
-    if (typeof TIMETABLE_SLOTS !== 'undefined' && Array.isArray(TIMETABLE_SLOTS)) {
-      TIMETABLE_SLOTS.forEach(slot => {
+    const activeSlots = (typeof getTimetableSlotsForDate === 'function') ? getTimetableSlotsForDate(typeof formatYMD === 'function' ? formatYMD(now) : null) : TIMETABLE_SLOTS;
+    if (typeof activeSlots !== 'undefined' && Array.isArray(activeSlots)) {
+      activeSlots.forEach(slot => {
         const [sH, sM] = slot.start.split(':').map(Number);
         const [eH, eM] = slot.end.split(':').map(Number);
         let startMins = sH * 60 + sM;
@@ -11131,8 +11163,9 @@ function checkAndTriggerSlotNotification() {
   const todayDate = (typeof formatYMD === 'function') ? formatYMD(now) : now.toLocaleDateString('en-CA');
   const curMins = now.getHours() * 60 + now.getMinutes();
 
-  if (typeof TIMETABLE_SLOTS !== 'undefined' && Array.isArray(TIMETABLE_SLOTS)) {
-    TIMETABLE_SLOTS.forEach(slot => {
+  const activeSlots = (typeof getTimetableSlotsForDate === 'function') ? getTimetableSlotsForDate(todayDate) : TIMETABLE_SLOTS;
+  if (typeof activeSlots !== 'undefined' && Array.isArray(activeSlots)) {
+    activeSlots.forEach(slot => {
       const [sH, sM] = slot.start.split(':').map(Number);
       const [eH, eM] = slot.end.split(':').map(Number);
 
@@ -11985,12 +12018,22 @@ function renderTimetable() {
     }
   }
 
+  const isSelectedSunday = (typeof parseYMD === 'function' ? parseYMD(SELECTED_ROUTINE_DATE).getDay() === 0 : (new Date(SELECTED_ROUTINE_DATE).getDay() === 0));
+  const elStudy = document.getElementById('routineStatStudy');
+  const elGame = document.getElementById('routineStatGame');
+  const elBreak = document.getElementById('routineStatBreak');
+  if (elStudy) elStudy.textContent = isSelectedSunday ? "10 hr 45 min" : "13 hr 45 min";
+  if (elGame) elGame.textContent = "2 hr";
+  if (elBreak) elBreak.textContent = isSelectedSunday ? "11 hr 15 min" : "8 hr 15 min";
+
   container.innerHTML = "";
 
   const curMins = now.getHours() * 60 + now.getMinutes();
   let activeSlot = null;
 
-  TIMETABLE_SLOTS.forEach(slot => {
+  const currentSlots = (typeof getTimetableSlotsForDate === 'function') ? getTimetableSlotsForDate(SELECTED_ROUTINE_DATE) : TIMETABLE_SLOTS;
+
+  currentSlots.forEach(slot => {
     const [sH, sM] = slot.start.split(':').map(Number);
     const [eH, eM] = slot.end.split(':').map(Number);
 

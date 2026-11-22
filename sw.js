@@ -1,5 +1,5 @@
 // MainsLog PWA Service Worker with Push Notifications & Study Slot Reminders
-const CACHE_NAME = 'mainslog-pwa-v44';
+const CACHE_NAME = 'mainslog-pwa-v45';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -232,6 +232,22 @@ const TIMETABLE_SLOTS_SW = [
   { start: "02:00", end: "07:00", title: "Sleep", timeDisplay: "2:00 AM – 7:00 AM", desc: "Deep restorative sleep for memory consolidation and tomorrow's energy." }
 ];
 
+const TIMETABLE_SLOTS_SW_SUNDAY = [
+  { start: "07:00", end: "08:30", title: "REVISION / GS Pre / MAD(L)", timeDisplay: "7:00 AM – 8:30 AM", desc: "Revision, Prelims GS concepts, and Mains Answer Drill / Lecture." },
+  { start: "08:30", end: "10:00", title: "Break / Rest", timeDisplay: "8:30 AM – 10:00 AM", desc: "Morning breakfast, recharge, and revision prep." },
+  { start: "10:00", end: "12:00", title: "Socio / Mains REVISION", timeDisplay: "10:00 AM – 12:00 PM", desc: "Comprehensive Sociology optional and Mains syllabus revision." },
+  { start: "12:00", end: "13:45", title: "CSAT TEST", timeDisplay: "12:00 PM – 1:45 PM", desc: "Full CSAT mock test practice, timing drills and comprehension." },
+  { start: "13:45", end: "14:00", title: "Lunch / Break", timeDisplay: "1:45 PM – 2:00 PM", desc: "Nutritious lunch and brief mental recharge." },
+  { start: "14:00", end: "15:30", title: "CA REVISION", timeDisplay: "2:00 PM – 3:30 PM", desc: "Weekly Current Affairs consolidation and Value Addition revision." },
+  { start: "15:30", end: "16:30", title: "Break / Rest", timeDisplay: "3:30 PM – 4:30 PM", desc: "Afternoon rest, power nap and physical decompression." },
+  { start: "16:30", end: "17:30", title: "GS Pre REVISION", timeDisplay: "4:30 PM – 5:30 PM", desc: "Rapid GS Prelims static revision and high-yield topic recap." },
+  { start: "17:30", end: "19:30", title: "GS TEST", timeDisplay: "5:30 PM – 7:30 PM", desc: "Full-length GS Prelims mock test simulation and exam condition drill." },
+  { start: "19:30", end: "21:30", title: "FREE / DINNER / MAINS(T)", timeDisplay: "7:30 PM – 9:30 PM", desc: "Free time, dinner, relaxation, and Mains test / answer writing." },
+  { start: "21:30", end: "23:30", title: "GAME", timeDisplay: "9:30 PM – 11:30 PM", desc: "Dedicated recreation and gaming downtime for cognitive balance." },
+  { start: "23:30", end: "00:30", title: "TEST ANALYSIS", timeDisplay: "11:30 PM – 12:30 AM", desc: "In-depth test performance analysis, error tracking and learning log." },
+  { start: "00:30", end: "07:00", title: "Sleep", timeDisplay: "12:30 AM – 7:00 AM", desc: "Deep restorative sleep for memory consolidation and upcoming week readiness." }
+];
+
 async function checkBackgroundSlots() {
   const now = new Date();
   const curMins = now.getHours() * 60 + now.getMinutes();
@@ -240,7 +256,9 @@ async function checkBackgroundSlots() {
   const d = String(now.getDate()).padStart(2, '0');
   const todayStr = `${y}-${m}-${d}`;
 
-  for (const slot of TIMETABLE_SLOTS_SW) {
+  const isSunday = (now.getDay() === 0);
+  const slotsToUse = isSunday ? TIMETABLE_SLOTS_SW_SUNDAY : TIMETABLE_SLOTS_SW;
+  for (const slot of slotsToUse) {
     const [sH, sM] = slot.start.split(':').map(Number);
     const [eH, eM] = slot.end.split(':').map(Number);
     let startMins = sH * 60 + sM;
