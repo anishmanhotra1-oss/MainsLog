@@ -16,6 +16,7 @@
     currentSubject: 'polity', // 'polity' | 'history' | 'economy' | 'geography' | 'review'
     currentTopic: 'ALL',
     currentIndex: 0,
+    listLimit: 60,
     isFlipped: false,
     isShuffled: false,
     viewMode: 'card', // 'card' | 'list'
@@ -85,7 +86,12 @@
     let pool = getRawSubjectCards(state.currentSubject);
 
     if (state.currentTopic !== 'ALL' && state.currentSubject !== 'review') {
-      pool = pool.filter(c => c.chapter === state.currentTopic || c.part === state.currentTopic);
+      const validChapters = getChaptersForSubject(state.currentSubject);
+      if (validChapters.length > 0 && !validChapters.includes(state.currentTopic)) {
+        state.currentTopic = 'ALL';
+      } else {
+        pool = pool.filter(c => c.chapter === state.currentTopic || c.part === state.currentTopic);
+      }
     }
 
     if (state.onlyNeedPractice && state.currentSubject !== 'review') {
@@ -215,7 +221,7 @@
             </div>
 
             <div class="fc-quick-actions">
-              <button class="fc-action-btn" id="fcSwitchQueuesBtn" onclick="window.switchRecallMode('queues')" title="Return to Revision Queues">
+              <button type="button" class="fc-action-btn" id="fcSwitchQueuesBtn" title="Return to Revision Queues">
                 <span>🔄</span>
                 <span>Scheduled Queues</span>
               </button>
@@ -228,7 +234,7 @@
               const count = s.id === 'review' ? stats.practiceAll : (window.FLASHCARDS_DATA && window.FLASHCARDS_DATA[s.id] ? window.FLASHCARDS_DATA[s.id].length : 0);
               const isActive = s.id === state.currentSubject;
               return `
-                <button class="fc-sub-btn ${isActive ? 'fc-active' : ''}" data-subject="${s.id}" role="tab" onclick="window.fcSelectSubject('${s.id}')" aria-selected="${isActive}">
+                <button type="button" class="fc-sub-btn ${isActive ? 'fc-active' : ''}" data-subject="${s.id}" role="tab" aria-selected="${isActive}">
                   <span class="fc-tab-icon">${s.icon}</span>
                   <span class="fc-tab-name">${s.name}</span>
                   <span class="fc-tab-count">${count}</span>
@@ -252,10 +258,10 @@
           <div class="fc-filter-toolbar">
             <div class="fc-filter-group">
               ${state.currentSubject !== 'review' ? `
-                <select class="fc-topic-select" id="fcTopicSelect" onchange="window.fcSelectTopic(this.value)" aria-label="Filter by Topic / Chapter">
+                <select class="fc-topic-select" id="fcTopicSelect" aria-label="Filter by Topic / Chapter">
                   <option value="ALL">All Chapters &amp; Topics (${stats.curTotal})</option>
                   ${chapters.map(ch => `
-                    <option value="${ch}" ${state.currentTopic === ch ? 'selected' : ''}>${ch}</option>
+                    <option value="${escapeHtml(ch)}" ${state.currentTopic === ch ? 'selected' : ''}>${escapeHtml(ch)}</option>
                   `).join('')}
                 </select>
               ` : `
@@ -265,26 +271,26 @@
 
             <div class="fc-search-group">
               <span class="fc-search-icon">🔍</span>
-              <input type="text" class="fc-search-input" id="fcSearchInput" oninput="window.fcSearch(this.value)" placeholder="Search cards (e.g., Preamble, Harappa, Repo)..." value="${escapeHtml(state.searchQuery)}"/>
-              ${state.searchQuery ? `<button class="fc-search-clear" id="fcSearchClearBtn" onclick="window.fcClearSearch()">✕</button>` : ''}
+              <input type="text" class="fc-search-input" id="fcSearchInput" placeholder="Search cards (e.g., Preamble, 1857, Monsoon, Repo)..." value="${escapeHtml(state.searchQuery)}"/>
+              ${state.searchQuery ? `<button type="button" class="fc-search-clear" id="fcSearchClearBtn" aria-label="Clear search">✕</button>` : ''}
             </div>
 
             <div class="fc-mode-toggles">
-              <button class="fc-toggle-btn ${state.onlyNeedPractice ? 'fc-toggle-on' : ''}" id="fcTogglePracticeOnlyBtn" onclick="window.fcTogglePractice()" title="Filter to show only cards needing practice">
+              <button type="button" class="fc-toggle-btn ${state.onlyNeedPractice ? 'fc-toggle-on' : ''}" id="fcTogglePracticeOnlyBtn" title="Filter to show only cards needing practice">
                 <span>🔴</span>
                 <span class="fc-btn-text">Practice Only</span>
               </button>
 
-              <button class="fc-toggle-btn ${state.isShuffled ? 'fc-toggle-on' : ''}" id="fcToggleShuffleBtn" onclick="window.fcToggleShuffle()" title="Shuffle flashcards order">
+              <button type="button" class="fc-toggle-btn ${state.isShuffled ? 'fc-toggle-on' : ''}" id="fcToggleShuffleBtn" title="Shuffle flashcards order">
                 <span>🔀</span>
                 <span class="fc-btn-text">Shuffle</span>
               </button>
 
               <div class="fc-view-switch">
-                <button class="fc-view-btn ${state.viewMode === 'card' ? 'fc-view-active' : ''}" id="fcViewCardBtn" onclick="window.fcSwitchView('card')" title="Single Flashcard Focus Mode">
+                <button type="button" class="fc-view-btn ${state.viewMode === 'card' ? 'fc-view-active' : ''}" id="fcViewCardBtn" title="Single Flashcard Focus Mode">
                   🗂️ Card
                 </button>
-                <button class="fc-view-btn ${state.viewMode === 'list' ? 'fc-view-active' : ''}" id="fcViewListBtn" onclick="window.fcSwitchView('list')" title="Browse All Cards in List Mode">
+                <button type="button" class="fc-view-btn ${state.viewMode === 'list' ? 'fc-view-active' : ''}" id="fcViewListBtn" title="Browse All Cards in List Mode">
                   📋 List
                 </button>
               </div>
@@ -313,7 +319,7 @@
               ? 'Great job! You have no cards marked as "Need Practice". Browse Polity, History, Economy, or Geography to test your recall.'
               : 'Try selecting "All Chapters", clearing your search query, or toggling off "Practice Only".'}
           </div>
-          <button class="fc-reset-filter-btn" id="fcResetFiltersBtn" onclick="window.fcResetFilters()">Reset Filters</button>
+          <button type="button" class="fc-reset-filter-btn" id="fcResetFiltersBtn">Reset Filters</button>
         </div>
       `;
     }
@@ -336,7 +342,7 @@
     return `
       <div class="fc-card-container">
         <!-- 3D CARD WRAPPER -->
-        <div class="fc-card ${state.isFlipped ? 'fc-flipped' : ''}" id="fcInteractiveCard" role="button" tabindex="0" onclick="window.fcFlip()" aria-label="Flashcard. Press Space to flip.">
+        <div class="fc-card ${state.isFlipped ? 'fc-flipped' : ''}" id="fcInteractiveCard" role="button" tabindex="0" aria-label="Flashcard. Press Space to flip.">
           <div class="fc-card-inner">
             <!-- FRONT FACE (QUESTION) -->
             <div class="fc-card-face fc-card-front">
@@ -356,7 +362,7 @@
 
               <div class="fc-card-body">
                 <div class="fc-q-badge">Question</div>
-                <div class="fc-question-text">${escapeHtml(card.q)}</div>
+                <div class="fc-question-text">${formatQuestion(card.q)}</div>
               </div>
 
               <div class="fc-card-footer">
@@ -395,11 +401,11 @@
 
               <div class="fc-card-footer fc-back-footer">
                 <div class="fc-rating-buttons">
-                  <button class="fc-rate-btn fc-btn-need-practice ${curRating === 'practice' ? 'fc-rate-selected' : ''}" id="fcRatePracticeBtn" onclick="event.stopPropagation(); window.fcRate('practice')" title="Mark for further review (Key 1)">
+                  <button type="button" class="fc-rate-btn fc-btn-need-practice ${curRating === 'practice' ? 'fc-rate-selected' : ''}" id="fcRatePracticeBtn" title="Mark for further review (Key 1)">
                     <span>🔴</span>
                     <span>Need Practice (1)</span>
                   </button>
-                  <button class="fc-rate-btn fc-btn-mastered ${curRating === 'mastered' ? 'fc-rate-selected' : ''}" id="fcRateMasteredBtn" onclick="event.stopPropagation(); window.fcRate('mastered')" title="Mark as mastered (Key 2)">
+                  <button type="button" class="fc-rate-btn fc-btn-mastered ${curRating === 'mastered' ? 'fc-rate-selected' : ''}" id="fcRateMasteredBtn" title="Mark as mastered (Key 2)">
                     <span>🟢</span>
                     <span>Mastered (2)</span>
                   </button>
@@ -411,17 +417,17 @@
 
         <!-- CONTROLS TOOLBAR -->
         <div class="fc-controls-bar">
-          <button class="fc-nav-btn" id="fcPrevBtn" ${state.currentIndex === 0 ? 'disabled' : ''} onclick="window.fcPrev()" title="Previous Card (←)">
+          <button type="button" class="fc-nav-btn" id="fcPrevBtn" ${state.currentIndex === 0 ? 'disabled' : ''} title="Previous Card (←)">
             <span>◀</span>
             <span class="fc-ctrl-lbl">Prev</span>
           </button>
 
-          <button class="fc-flip-btn" id="fcFlipBtn" onclick="window.fcFlip()" title="Flip Card (Space)">
+          <button type="button" class="fc-flip-btn" id="fcFlipBtn" title="Flip Card (Space)">
             <span>🔄</span>
             <span>Flip Card</span>
           </button>
 
-          <button class="fc-nav-btn" id="fcNextBtn" ${state.currentIndex >= state.activeDeck.length - 1 ? 'disabled' : ''} title="Next Card (→)">
+          <button type="button" class="fc-nav-btn" id="fcNextBtn" ${state.currentIndex >= state.activeDeck.length - 1 ? 'disabled' : ''} title="Next Card (→)">
             <span class="fc-ctrl-lbl">Next</span>
             <span>▶</span>
           </button>
@@ -437,15 +443,18 @@
 
   // Browse All List View
   function renderListView() {
+    const visibleCards = state.activeDeck.slice(0, state.listLimit);
+    const remaining = state.activeDeck.length - visibleCards.length;
+
     return `
       <div class="fc-list-container">
         <div class="fc-list-header">
-          <span>Showing <b>${state.activeDeck.length}</b> flashcards in list view</span>
-          <button class="fc-list-focus-btn" id="fcListSwitchFocusBtn">🗂️ Switch to Card View</button>
+          <span>Showing <b>${visibleCards.length}</b> of <b>${state.activeDeck.length}</b> flashcards in list view</span>
+          <button type="button" class="fc-list-focus-btn" id="fcListSwitchFocusBtn">🗂️ Switch to Card View</button>
         </div>
 
         <div class="fc-cards-grid">
-          ${state.activeDeck.map((c, i) => {
+          ${visibleCards.map((c, i) => {
             const r = state.ratings[c.id];
             const meta = getSubjectMeta(c.subject || state.currentSubject);
             return `
@@ -457,17 +466,17 @@
                   </div>
                 </div>
 
-                <div class="fc-grid-q"><strong>Q:</strong> ${escapeHtml(c.q)}</div>
+                <div class="fc-grid-q"><strong>Q:</strong> ${formatQuestion(c.q)}</div>
                 <div class="fc-grid-a"><strong>A:</strong> ${formatAnswer(c.a)}</div>
 
                 <div class="fc-grid-actions">
-                  <button class="fc-grid-btn fc-grid-practice-btn ${r === 'practice' ? 'fc-grid-active' : ''}" data-act="rate-practice" data-cid="${c.id}">
+                  <button type="button" class="fc-grid-btn fc-grid-practice-btn ${r === 'practice' ? 'fc-grid-active' : ''}" data-act="rate-practice" data-cid="${c.id}">
                     🔴 Review
                   </button>
-                  <button class="fc-grid-btn fc-grid-master-btn ${r === 'mastered' ? 'fc-grid-active' : ''}" data-act="rate-master" data-cid="${c.id}">
+                  <button type="button" class="fc-grid-btn fc-grid-master-btn ${r === 'mastered' ? 'fc-grid-active' : ''}" data-act="rate-master" data-cid="${c.id}">
                     🟢 Mastered
                   </button>
-                  <button class="fc-grid-btn fc-grid-open-btn" data-act="open-card" data-index="${i}">
+                  <button type="button" class="fc-grid-btn fc-grid-open-btn" data-act="open-card" data-index="${i}">
                     🗂️ Study This
                   </button>
                 </div>
@@ -475,17 +484,44 @@
             `;
           }).join('')}
         </div>
+
+        ${remaining > 0 ? `
+          <div class="fc-load-more-wrap">
+            <button type="button" class="fc-load-more-btn" id="fcLoadMoreBtn">
+              Load More Cards (${Math.min(60, remaining)} more • ${remaining} remaining)
+            </button>
+          </div>
+        ` : ''}
       </div>
     `;
   }
 
+  function applyInlineFormatting(escapedStr) {
+    return escapedStr
+      .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/(^|[^\*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
+  }
+
+  function formatQuestion(txt) {
+    if (!txt) return '';
+    const escaped = applyInlineFormatting(escapeHtml(txt));
+    return escaped
+      .replace(/\r?\n\r?\n+/g, '<br><br>')
+      .replace(/\r?\n/g, '<br>');
+  }
+
   function formatAnswer(txt) {
     if (!txt) return '';
+    const escaped = applyInlineFormatting(escapeHtml(txt));
+    if (/\r?\n/.test(escaped)) {
+      return escaped
+        .replace(/\r?\n\r?\n+/g, '<br><br>')
+        .replace(/\r?\n/g, '<br>');
+    }
     // Format semicolons into clean bullet-like spans if multiple clauses
-    const escaped = escapeHtml(txt);
     const clauses = escaped.split('; ');
     if (clauses.length > 2) {
-      return clauses.map((c, idx) => `
+      return clauses.map((c) => `
         <span class="fc-clause-item">
           <span class="fc-clause-bullet">•</span>
           <span>${c}</span>
@@ -505,6 +541,8 @@
       .replace(/'/g, '&#039;');
   }
 
+  let searchDebounceTimer = null;
+
   // Attach interactive listeners
   function attachEvents() {
     // Return to queues button
@@ -518,12 +556,7 @@
       btn.addEventListener('click', () => {
         const subj = btn.getAttribute('data-subject');
         if (subj && subj !== state.currentSubject) {
-          state.currentSubject = subj;
-          state.currentTopic = 'ALL';
-          state.currentIndex = 0;
-          buildActiveDeck();
-          saveState();
-          renderUI();
+          window.fcSelectSubject(subj);
         }
       });
     });
@@ -532,26 +565,35 @@
     const topicSelect = document.getElementById('fcTopicSelect');
     if (topicSelect) {
       topicSelect.addEventListener('change', (e) => {
-        state.currentTopic = e.target.value;
-        state.currentIndex = 0;
-        buildActiveDeck();
-        saveState();
-        renderUI();
+        window.fcSelectTopic(e.target.value);
       });
     }
 
-    // Search input
+    // Search input (debounced with focus/cursor preservation)
     const searchInput = document.getElementById('fcSearchInput');
     if (searchInput) {
-      let debounceTimeout = null;
       searchInput.addEventListener('input', (e) => {
-        clearTimeout(debounceTimeout);
-        debounceTimeout = setTimeout(() => {
-          state.searchQuery = e.target.value;
+        const val = e.target.value;
+        const selStart = e.target.selectionStart;
+        const selEnd = e.target.selectionEnd;
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(() => {
+          state.searchQuery = val;
           state.currentIndex = 0;
+          state.listLimit = 60;
+          state.isFlipped = false;
           buildActiveDeck();
           renderUI();
-        }, 250);
+          const newInput = document.getElementById('fcSearchInput');
+          if (newInput) {
+            newInput.focus();
+            if (typeof selStart === 'number' && typeof selEnd === 'number') {
+              try {
+                newInput.setSelectionRange(selStart, selEnd);
+              } catch (_) {}
+            }
+          }
+        }, 220);
       });
     }
 
@@ -559,10 +601,7 @@
     const searchClear = document.getElementById('fcSearchClearBtn');
     if (searchClear) {
       searchClear.addEventListener('click', () => {
-        state.searchQuery = '';
-        state.currentIndex = 0;
-        buildActiveDeck();
-        renderUI();
+        window.fcClearSearch();
       });
     }
 
@@ -570,10 +609,7 @@
     const togglePractice = document.getElementById('fcTogglePracticeOnlyBtn');
     if (togglePractice) {
       togglePractice.addEventListener('click', () => {
-        state.onlyNeedPractice = !state.onlyNeedPractice;
-        state.currentIndex = 0;
-        buildActiveDeck();
-        renderUI();
+        window.fcTogglePractice();
       });
     }
 
@@ -581,10 +617,7 @@
     const toggleShuffle = document.getElementById('fcToggleShuffleBtn');
     if (toggleShuffle) {
       toggleShuffle.addEventListener('click', () => {
-        state.isShuffled = !state.isShuffled;
-        state.currentIndex = 0;
-        buildActiveDeck();
-        renderUI();
+        window.fcToggleShuffle();
       });
     }
 
@@ -594,39 +627,25 @@
     const listSwitchFocus = document.getElementById('fcListSwitchFocusBtn');
 
     if (viewCardBtn) {
-      viewCardBtn.addEventListener('click', () => {
-        state.viewMode = 'card';
-        saveState();
-        renderUI();
-      });
+      viewCardBtn.addEventListener('click', () => window.fcSwitchView('card'));
     }
     if (viewListBtn) {
-      viewListBtn.addEventListener('click', () => {
-        state.viewMode = 'list';
-        saveState();
-        renderUI();
-      });
+      viewListBtn.addEventListener('click', () => window.fcSwitchView('list'));
     }
     if (listSwitchFocus) {
-      listSwitchFocus.addEventListener('click', () => {
-        state.viewMode = 'card';
-        saveState();
-        renderUI();
-      });
+      listSwitchFocus.addEventListener('click', () => window.fcSwitchView('card'));
+    }
+
+    // Load more in list view
+    const loadMoreBtn = document.getElementById('fcLoadMoreBtn');
+    if (loadMoreBtn) {
+      loadMoreBtn.addEventListener('click', () => window.fcLoadMoreList());
     }
 
     // Reset filters
     const resetBtn = document.getElementById('fcResetFiltersBtn');
     if (resetBtn) {
-      resetBtn.addEventListener('click', () => {
-        state.currentTopic = 'ALL';
-        state.searchQuery = '';
-        state.onlyNeedPractice = false;
-        state.isShuffled = false;
-        state.currentIndex = 0;
-        buildActiveDeck();
-        renderUI();
-      });
+      resetBtn.addEventListener('click', () => window.fcResetFilters());
     }
 
     // Card Flip & Navigation in Focus View
@@ -635,39 +654,24 @@
     const prevBtn = document.getElementById('fcPrevBtn');
     const nextBtn = document.getElementById('fcNextBtn');
 
-    // Flip is handled by window.fcFlip(event) on onclick attributes.
-    // We attach an explicit click listener only if onclick is somehow suppressed,
-    // guarded by window.fcFlip's internal 200ms debounce and DOM check.
     if (cardEl) {
-      cardEl.onclick = (e) => {
+      cardEl.addEventListener('click', (e) => {
         if (e && e.target && e.target.closest && e.target.closest('.fc-rate-btn')) return;
         window.fcFlip(e);
-      };
+      });
     }
     if (flipBtn) {
-      flipBtn.onclick = (e) => {
+      flipBtn.addEventListener('click', (e) => {
         window.fcFlip(e);
-      };
+      });
     }
 
     if (prevBtn) {
-      prevBtn.addEventListener('click', () => {
-        if (state.currentIndex > 0) {
-          state.currentIndex--;
-          state.isFlipped = false;
-          renderUI();
-        }
-      });
+      prevBtn.addEventListener('click', () => window.fcPrev());
     }
 
     if (nextBtn) {
-      nextBtn.addEventListener('click', () => {
-        if (state.currentIndex < state.activeDeck.length - 1) {
-          state.currentIndex++;
-          state.isFlipped = false;
-          renderUI();
-        }
-      });
+      nextBtn.addEventListener('click', () => window.fcNext());
     }
 
     // Rating buttons
@@ -677,34 +681,14 @@
     if (ratePractice) {
       ratePractice.addEventListener('click', (e) => {
         e.stopPropagation();
-        const curCard = state.activeDeck[state.currentIndex];
-        if (curCard) {
-          state.ratings[curCard.id] = 'practice';
-          saveState();
-          // Advance card
-          if (state.currentIndex < state.activeDeck.length - 1) {
-            state.currentIndex++;
-            state.isFlipped = false;
-          }
-          renderUI();
-        }
+        window.fcRate('practice');
       });
     }
 
     if (rateMastered) {
       rateMastered.addEventListener('click', (e) => {
         e.stopPropagation();
-        const curCard = state.activeDeck[state.currentIndex];
-        if (curCard) {
-          state.ratings[curCard.id] = 'mastered';
-          saveState();
-          // Advance card
-          if (state.currentIndex < state.activeDeck.length - 1) {
-            state.currentIndex++;
-            state.isFlipped = false;
-          }
-          renderUI();
-        }
+        window.fcRate('mastered');
       });
     }
 
@@ -885,6 +869,7 @@
       state.currentSubject = subj;
       state.currentTopic = 'ALL';
       state.currentIndex = 0;
+      state.listLimit = 60;
       state.isFlipped = false;
       buildActiveDeck();
       saveState();
@@ -895,6 +880,7 @@
   window.fcSelectTopic = function(topic) {
     state.currentTopic = topic;
     state.currentIndex = 0;
+    state.listLimit = 60;
     state.isFlipped = false;
     buildActiveDeck();
     saveState();
@@ -904,6 +890,7 @@
   window.fcSearch = function(query) {
     state.searchQuery = query || '';
     state.currentIndex = 0;
+    state.listLimit = 60;
     state.isFlipped = false;
     buildActiveDeck();
     renderUI();
@@ -912,6 +899,7 @@
   window.fcClearSearch = function() {
     state.searchQuery = '';
     state.currentIndex = 0;
+    state.listLimit = 60;
     state.isFlipped = false;
     buildActiveDeck();
     renderUI();
@@ -920,6 +908,7 @@
   window.fcTogglePractice = function() {
     state.onlyNeedPractice = !state.onlyNeedPractice;
     state.currentIndex = 0;
+    state.listLimit = 60;
     state.isFlipped = false;
     buildActiveDeck();
     renderUI();
@@ -928,6 +917,7 @@
   window.fcToggleShuffle = function() {
     state.isShuffled = !state.isShuffled;
     state.currentIndex = 0;
+    state.listLimit = 60;
     state.isFlipped = false;
     buildActiveDeck();
     renderUI();
@@ -939,12 +929,18 @@
     renderUI();
   };
 
+  window.fcLoadMoreList = function() {
+    state.listLimit += 60;
+    renderUI();
+  };
+
   window.fcResetFilters = function() {
     state.currentTopic = 'ALL';
     state.searchQuery = '';
     state.onlyNeedPractice = false;
     state.isShuffled = false;
     state.currentIndex = 0;
+    state.listLimit = 60;
     state.isFlipped = false;
     buildActiveDeck();
     renderUI();
