@@ -756,10 +756,110 @@ function mergePyqUserData(existing, incoming) {
     }
   }
 
+  // UPSC Prelims Notes Sync Endpoint (Supabase if configured, else local data/notes_store.json)
+  if (reqPath === '/api/notes') {
+    try {
+      const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+      req.query = Object.fromEntries(urlObj.searchParams.entries());
+      if (req.method === 'POST') {
+        req.body = await parseJsonBody(req);
+      }
+
+      if (process.env.SUPABASE_URL && (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY)) {
+        const notesHandler = require('./api/notes.js');
+        const expressRes = {
+          setHeader: (k, v) => res.setHeader(k, v),
+          status: (code) => ({
+            json: (data) => sendJsonResponse(res, code, data),
+            end: (txt) => { res.writeHead(code); res.end(txt || ''); }
+          })
+        };
+        return notesHandler(req, expressRes);
+      }
+
+      ensureStorage();
+      const NOTES_FILE = path.join(DATA_DIR, 'notes_store.json');
+      let store = { users: {} };
+      if (fs.existsSync(NOTES_FILE)) {
+        try {
+          const parsed = JSON.parse(fs.readFileSync(NOTES_FILE, 'utf-8'));
+          if (parsed && typeof parsed.users === 'object') store = parsed;
+        } catch (e) {}
+      }
+
+      const rawKey = (req.body && req.body.userKey) || req.query.userKey || 'default';
+      const userKey = String(rawKey).trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64) || 'default';
+      if (!store.users[userKey]) {
+        store.users[userKey] = { notes: [], subjects: null, subjectsUpdatedAt: 0, deletedIds: [], updatedAt: 0 };
+      }
+      const userStore = store.users[userKey];
+
+      if (req.method === 'GET') {
+        const delSet = new Set(userStore.deletedIds || []);
+        return sendJsonResponse(res, 200, {
+          ok: true,
+          configured: true,
+          mode: 'local-file',
+          notes: (userStore.notes || []).filter(n => n && n.id && !delSet.has(n.id)),
+          subjects: userStore.subjects || null,
+          subjectsUpdatedAt: userStore.subjectsUpdatedAt || 0,
+          deletedIds: Array.from(delSet),
+          updatedAt: userStore.updatedAt || 0
+        });
+      }
+
+      if (req.method === 'POST') {
+        const body = req.body || {};
+        const delSet = new Set([...(userStore.deletedIds || []), ...(Array.isArray(body.deletedIds) ? body.deletedIds : [])]);
+        const noteMap = new Map();
+        (userStore.notes || []).forEach(n => {
+          if (n && n.id && !delSet.has(n.id)) noteMap.set(n.id, n);
+        });
+        (Array.isArray(body.notes) ? body.notes : []).forEach(n => {
+          if (!n || !n.id || delSet.has(n.id)) return;
+          const prev = noteMap.get(n.id);
+          if (!prev) {
+            noteMap.set(n.id, n);
+          } else {
+            noteMap.set(n.id, parseTime(n.updatedAt) >= parseTime(prev.updatedAt) ? { ...prev, ...n } : { ...n, ...prev });
+          }
+        });
+        userStore.notes = Array.from(noteMap.values());
+        userStore.deletedIds = Array.from(delSet);
+
+        const incSubTime = parseTime(body.subjectsUpdatedAt);
+        if (Array.isArray(body.subjects) && (incSubTime >= (userStore.subjectsUpdatedAt || 0) || !userStore.subjects)) {
+          userStore.subjects = body.subjects;
+          userStore.subjectsUpdatedAt = incSubTime || Date.now();
+        }
+        userStore.updatedAt = Date.now();
+
+        fs.writeFileSync(NOTES_FILE, JSON.stringify(store, null, 2), 'utf-8');
+        return sendJsonResponse(res, 200, {
+          ok: true,
+          configured: true,
+          mode: 'local-file',
+          notes: userStore.notes,
+          subjects: userStore.subjects,
+          subjectsUpdatedAt: userStore.subjectsUpdatedAt,
+          deletedIds: userStore.deletedIds,
+          updatedAt: userStore.updatedAt
+        });
+      }
+
+      return sendJsonResponse(res, 405, { ok: false, error: 'Method not allowed' });
+    } catch (err) {
+      return sendJsonResponse(res, 500, { ok: false, error: err.message });
+    }
+  }
+
   // Static File Serving
   if (reqPath === '/' || reqPath === '') reqPath = '/index.html';
   if (reqPath === '/tracker') reqPath = '/tracker.html';
   if (reqPath === '/pyq') reqPath = '/pyq.html';
+  if (reqPath === '/more/notes' || reqPath === '/more/notes/') {
+    reqPath = '/features/notes/index.html';
+  }
   if (reqPath === '/more/current-affairs-magazines' || reqPath === '/more/current-affairs-magazines/') {
     reqPath = '/features/ca-notes/index.html';
   }

@@ -29,6 +29,8 @@
     { "src": "api/*.js", "use": "@vercel/node" }
   ],
   "routes": [
+    { "src": "/more/notes", "dest": "/features/notes/index.html" },
+    { "src": "/more/notes/", "dest": "/features/notes/index.html" },
     { "src": "/more/current-affairs-magazines", "dest": "/features/ca-notes/index.html" },
     { "src": "/more/can.css", "dest": "/features/ca-notes/can.css" },
     { "src": "/more/can.js", "dest": "/features/ca-notes/can.js" },
@@ -44,6 +46,7 @@
     { "src": "/pyq.html", "dest": "/pyq.html" },
     { "src": "/deed.jpg", "dest": "/deed.jpg" },
     { "src": "/api/value-addition", "dest": "/api/value-addition.js" },
+    { "src": "/api/notes", "dest": "/api/notes.js" },
     { "src": "/api/sync", "dest": "/api/sync.js" },
     { "src": "/api/ca-extract", "dest": "/api/ca-extract.js" },
     { "src": "/api/tracker/(.*)", "dest": "/api/tracker.js" },

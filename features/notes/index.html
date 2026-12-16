@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover"/>
+  <meta name="theme-color" content="#2563EB"/>
+  <title>Prelims GS Notes Vault | Saankalp</title>
+  <meta name="description" content="Subject-wise UPSC Prelims General Studies note-taking system with tags, mnemonics, instant search, revision queue, mock mistakes log, and PDF/Markdown export."/>
+
+  <link rel="shortcut icon" href="/favicon.ico"/>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico"/>
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png"/>
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet"/>
+
+  <link rel="stylesheet" href="/features/notes/notes.css?v=1"/>
+</head>
+<body style="margin:0; padding:0;">
+  <div class="nt-root" id="ntRoot">
+    <!-- Top Header -->
+    <header class="nt-topbar" role="banner">
+      <div class="nt-topbar-left">
+        <button type="button" class="nt-drawer-toggle-btn" id="ntDrawerToggleBtn" aria-label="Toggle subjects sidebar">☰</button>
+        <a href="/" class="nt-back-link" title="Back to Saankalp Home">
+          <span>←</span>
+          <span>Home</span>
+        </a>
+        <div class="nt-brand">
+          <span class="nt-brand-title">Prelims Notes</span>
+          <span class="nt-brand-badge">GS Vault</span>
+        </div>
+      </div>
+
+      <div class="nt-topbar-right">
+        <button type="button" class="nt-sync-pill" id="ntSyncStatusBtn" title="Sync & Backup Settings">
+          <span class="nt-sync-dot" id="ntSyncDot"></span>
+          <span class="nt-sync-label" id="ntSyncLabel">Local Ready</span>
+        </button>
+
+        <button type="button" class="nt-btn-icon" id="ntThemeToggleBtn" title="Toggle Light / Dark mode" aria-label="Toggle theme">🌙</button>
+
+        <button type="button" class="nt-btn nt-btn-primary nt-btn-sm" id="ntGlobalNewNoteBtn" title="Create New Note (Ctrl+N)">
+          <span>+ New Note</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 3-Pane Workspace -->
+    <main class="nt-workspace" id="ntWorkspace">
+      <div class="nt-drawer-backdrop" id="ntDrawerBackdrop"></div>
+
+      <aside class="nt-sidebar-pane" id="ntSidebarPane" aria-label="Subjects and Views"></aside>
+
+      <section class="nt-list-pane" id="ntListPane" aria-label="Notes Search and List">
+        <div class="nt-search-mount" id="ntSearchMount"></div>
+        <div class="nt-list-mount" id="ntListMount"></div>
+      </section>
+
+      <section class="nt-editor-pane" id="ntEditorPane" aria-label="Note Editor"></section>
+    </main>
+
+    <!-- Shared Modal -->
+    <div class="nt-modal-overlay" id="ntModalOverlay" role="dialog" aria-modal="true">
+      <div class="nt-modal-card" id="ntModalCard">
+        <div class="nt-modal-header">
+          <div class="nt-modal-title" id="ntModalTitle">Modal</div>
+          <button type="button" class="nt-btn-icon" id="ntModalCloseBtn" aria-label="Close">✕</button>
+        </div>
+        <div class="nt-modal-body" id="ntModalBody"></div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="nt-toast" id="ntToast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="/features/notes/storage.js?v=1"></script>
+  <script src="/features/notes/markdown.js?v=1"></script>
+  <script src="/features/notes/export.js?v=1"></script>
+  <script src="/features/notes/components/SubjectSidebar.js?v=1"></script>
+  <script src="/features/notes/components/SearchBar.js?v=1"></script>
+  <script src="/features/notes/components/TagInput.js?v=1"></script>
+  <script src="/features/notes/components/NoteList.js?v=1"></script>
+  <script src="/features/notes/components/NoteEditor.js?v=1"></script>
+  <script src="/features/notes/app.js?v=1"></script>
+</body>
+</html>
